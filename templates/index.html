@@ -113,42 +113,46 @@
       </div>
 
       <!-- Manual Entry -->
-      <div class="col-md-6">
-        <div class="card shadow-sm p-4">
-          <h5 class="mb-3"><i class="bi bi-pencil-square me-2 text-primary"></i>Manual Entry</h5>
-          <form method="POST">
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Brand *</label>
-              <input type="text" name="brand" class="form-control" placeholder="e.g., Samsung" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Product *</label>
-              <input type="text" name="product" class="form-control" placeholder="e.g., Smart TV" required>
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">OEM Number (optional)</label>
-              <input type="text" name="oem_number" class="form-control" placeholder="e.g., OEM12345">
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">ASIN Number (optional)</label>
-              <input type="text" name="asin_number" class="form-control" placeholder="e.g., B0CXYZ123">
-            </div>
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Website (optional)</label>
-              <select name="website" class="form-select">
-                <option value="">-- All Websites --</option>
-                <option value="amazon">Amazon</option>
-                <option value="flipkart">Flipkart</option>
-                <option value="ebay">eBay</option>
-                <option value="snapdeal">Snapdeal</option>
-              </select>
-            </div>
-            <button type="submit" class="btn btn-primary w-100">
-              <i class="bi bi-search me-2"></i>Search Product
-            </button>
-          </form>
-        </div>
+<div class="col-md-6">
+  <div class="card shadow-sm p-4">
+    <h5 class="mb-3"><i class="bi bi-pencil-square me-2 text-primary"></i>Manual Entry</h5>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Brand *</label>
+        <input type="text" name="brand" class="form-control" placeholder="e.g., Samsung" 
+               value="{{ request.form.get('brand', '') }}" required>
       </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Product *</label>
+        <input type="text" name="product" class="form-control" placeholder="e.g., Smart TV" 
+               value="{{ request.form.get('product', '') }}" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">OEM Number (optional)</label>
+        <input type="text" name="oem_number" class="form-control" placeholder="e.g., OEM12345"
+               value="{{ request.form.get('oem_number', '') }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">ASIN Number (optional)</label>
+        <input type="text" name="asin_number" class="form-control" placeholder="e.g., B0CXYZ123"
+               value="{{ request.form.get('asin_number', '') }}">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Website (optional)</label>
+        <select name="website" class="form-select">
+          <option value="">-- All Websites --</option>
+          <option value="amazon" {% if request.form.get('website') == 'amazon' %}selected{% endif %}>Amazon</option>
+          <option value="flipkart" {% if request.form.get('website') == 'flipkart' %}selected{% endif %}>Flipkart</option>
+          <option value="ebay" {% if request.form.get('website') == 'ebay' %}selected{% endif %}>eBay</option>
+          <option value="snapdeal" {% if request.form.get('website') == 'snapdeal' %}selected{% endif %}>Snapdeal</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-search me-2"></i>Search Product
+      </button>
+    </form>
+  </div>
+</div>
     </div>
 
     <!-- Error -->

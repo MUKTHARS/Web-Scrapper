@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from flask_login import LoginManager, current_user, login_required
 from db_models import db, User, SearchHistory, create_tables, insert_sample
 from auth_config import Config
@@ -43,14 +43,24 @@ def load_user(user_id):
 def index():
     results = []
     error = None
+    form_data = {}  # Initialize form data
 
     if request.method == "POST":
         try:
-            brand = request.form.get("brand", "").strip()
-            product = request.form.get("product", "").strip()
-            website = request.form.get("website", "").lower().strip()
-            oem_number = request.form.get("oem_number", "").strip()
-            asin_number = request.form.get("asin_number", "").strip()
+            # Store form data in session to preserve it
+            session['form_data'] = {
+                'brand': request.form.get("brand", "").strip(),
+                'product': request.form.get("product", "").strip(),
+                'website': request.form.get("website", "").lower().strip(),
+                'oem_number': request.form.get("oem_number", "").strip(),
+                'asin_number': request.form.get("asin_number", "").strip()
+            }
+            
+            brand = session['form_data']['brand']
+            product = session['form_data']['product']
+            website = session['form_data']['website']
+            oem_number = session['form_data']['oem_number']
+            asin_number = session['form_data']['asin_number']
             file = request.files.get("file")
 
             # Save search history for manual searches
@@ -69,6 +79,9 @@ def index():
 
             # --- Bulk Upload ---
             if file and file.filename:
+                # Clear form data for bulk uploads since we're not using manual form
+                session.pop('form_data', None)
+                
                 df = pd.read_excel(file) if file.filename.endswith(".xlsx") else pd.read_csv(file)
 
                 # Save bulk search history
@@ -142,8 +155,13 @@ def index():
 
         except Exception as e:
             error = f"Error: {str(e)}"
+    else:
+        # GET request - load form data from session if available
+        form_data = session.get('form_data', {})
+        # Clear form data after displaying it once to avoid persistence on page refresh
+        session.pop('form_data', None)
 
-    return render_template("index.html", results=results, error=error)
+    return render_template("index.html", results=results, error=error, form_data=form_data)
 
 @app.route('/profile')
 @login_required
@@ -168,7 +186,6 @@ if __name__ == "__main__":
     create_tables(app)
     insert_sample(app) 
     app.run(debug=True)
-
 # from flask import Flask, render_template, request
 # import pandas as pd
 # from scrapers.amazon_scraper import scrape_amazon
